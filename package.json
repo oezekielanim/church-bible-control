@@ -1,0 +1,25 @@
+{
+  "name": "church-bible-control",
+  "version": "1.0.0",
+  "description": "Church Bible Control - a professional scripture controller for OBS Studio live church streaming",
+  "license": "MIT",
+  "private": true,
+  "type": "commonjs",
+  "main": "server/index.js",
+  "bin": {
+    "bible-control": "server/index.js"
+  },
+  "engines": {
+    "node": ">=22.5.0"
+  },
+  "scripts": {
+    "start": "node server/index.js",
+    "dev": "node --watch server/index.js --verbose",
+    "build-kjv": "node scripts/fetch-bible.js kjv",
+    "build-web": "node scripts/fetch-bible.js web",
+    "doctor": "node scripts/doctor.js",
+    "test": "node --test \"tests/*.test.js\""
+  },
+  "dependencies": {},
+  "devDependencies": {}
+}

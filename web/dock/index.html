@@ -1,0 +1,220 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Church Bible Control</title>
+<link rel="stylesheet" href="./dock.css">
+</head>
+<body>
+
+<!-- ── Header ─────────────────────────────────────────────────────── -->
+<header class="topbar">
+  <div class="brand">
+    <span class="brand-mark" aria-hidden="true"></span>
+    <span class="brand-name">Bible Control</span>
+  </div>
+  <div class="topbar-status">
+    <span class="pill" id="live-pill" data-state="off">OFF AIR</span>
+    <span class="pill pill-quiet" id="display-pill" title="Connected Church Bible Display sources">
+      <span id="display-count">0</span> display
+    </span>
+    <button class="icon-btn" id="btn-settings" title="Settings" aria-label="Settings">⚙</button>
+  </div>
+</header>
+
+<!-- ── Banner for errors / notices ────────────────────────────────── -->
+<div class="banner" id="banner" hidden role="status" aria-live="polite">
+  <span class="banner-text" id="banner-text"></span>
+  <button class="banner-close" id="banner-close" aria-label="Dismiss">✕</button>
+</div>
+
+<main class="layout">
+
+  <!-- ── Control column ───────────────────────────────────────────── -->
+  <section class="col col-control">
+
+    <!-- Version + search -->
+    <div class="panel panel-search">
+      <div class="row row-version">
+        <label class="field field-grow">
+          <span class="field-label">Bible Version</span>
+          <select id="version-select" class="control control-lg"></select>
+        </label>
+        <button class="btn btn-ghost btn-square" id="btn-swap-version"
+                title="Switch to the other translation of this passage">⇄</button>
+      </div>
+
+      <div class="row row-search">
+        <label class="field field-grow">
+          <span class="field-label">Search</span>
+          <div class="search-wrap">
+            <input id="search-input" class="control control-lg" type="text" autocomplete="off"
+                   spellcheck="false" placeholder="John 3:16   ·   Yohane 3:16   ·   good shepherd"
+                   aria-label="Search for a scripture" aria-autocomplete="list"
+                   aria-controls="suggest-list">
+            <button class="clear-x" id="btn-clear-search" aria-label="Clear search" tabindex="-1">✕</button>
+          </div>
+        </label>
+        <button class="btn btn-primary btn-search" id="btn-search">SEARCH</button>
+      </div>
+
+      <ul class="suggest" id="suggest-list" hidden role="listbox" aria-label="Suggestions"></ul>
+    </div>
+
+    <!-- Book / chapter / verse -->
+    <div class="panel panel-nav">
+      <div class="row row-picker">
+        <label class="field field-book">
+          <span class="field-label">Book</span>
+          <select id="book-select" class="control"></select>
+        </label>
+        <label class="field field-num">
+          <span class="field-label">Chapter</span>
+          <select id="chapter-select" class="control"></select>
+        </label>
+        <label class="field field-num">
+          <span class="field-label">Verse</span>
+          <select id="verse-select" class="control"></select>
+        </label>
+        <label class="field field-num">
+          <span class="field-label">To</span>
+          <select id="verse-end-select" class="control"></select>
+        </label>
+      </div>
+
+      <div class="row row-steppers">
+        <button class="btn btn-step" id="btn-prev-chapter" title="Previous chapter (Alt+Shift+←)">
+          <span class="step-glyph">⏮</span> Chapter
+        </button>
+        <button class="btn btn-step btn-step-major" id="btn-prev-verse" title="Previous verse (Alt+←)">
+          ◀ PREVIOUS
+        </button>
+        <button class="btn btn-step btn-step-major" id="btn-next-verse" title="Next verse (Alt+→)">
+          NEXT ▶
+        </button>
+        <button class="btn btn-step" id="btn-next-chapter" title="Next chapter (Alt+Shift+→)">
+          Chapter <span class="step-glyph">⏭</span>
+        </button>
+      </div>
+    </div>
+
+    <!-- Preview -->
+    <div class="panel panel-preview">
+      <div class="panel-head">
+        <span class="panel-title">Preview</span>
+        <div class="panel-head-actions">
+          <!-- Live text size for the on-screen display, not the preview.
+               Works on built-in templates, so no duplication step. -->
+          <div class="size-group" title="Text size on screen">
+            <button class="icon-btn size-btn" id="btn-font-smaller" aria-label="Smaller text on screen">A−</button>
+            <button class="size-value" id="font-scale" title="Reset to the template size">100%</button>
+            <button class="icon-btn size-btn" id="btn-font-larger" aria-label="Larger text on screen">A+</button>
+          </div>
+          <button class="icon-btn" id="btn-favorite" title="Pin to favourites">☆</button>
+          <button class="icon-btn" id="btn-add-playlist" title="Add to the sermon list">＋</button>
+        </div>
+      </div>
+
+      <div class="preview" id="preview">
+        <p class="preview-empty" id="preview-empty">
+          Type a reference and press <kbd>Enter</kbd>.
+        </p>
+        <div class="preview-body" id="preview-body" hidden>
+          <div class="preview-ref">
+            <span class="preview-reference" id="preview-reference"></span>
+            <span class="preview-version" id="preview-version"></span>
+          </div>
+          <div class="preview-text" id="preview-text"></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Live controls -->
+    <div class="panel panel-live">
+      <div class="live-grid">
+        <button class="btn btn-show" id="btn-show">SHOW</button>
+        <button class="btn btn-hide" id="btn-hide">HIDE</button>
+      </div>
+      <div class="live-grid live-grid-secondary">
+        <button class="btn btn-secondary" id="btn-blank" title="Black out, keep the passage loaded (Ctrl+B)">BLANK</button>
+        <button class="btn btn-secondary btn-danger-ghost" id="btn-clear" title="Clear everything">CLEAR</button>
+      </div>
+      <p class="live-note" id="live-note"></p>
+    </div>
+  </section>
+
+  <!-- ── Side column: tabbed lists ────────────────────────────────── -->
+  <section class="col col-side">
+    <nav class="tabs" role="tablist">
+      <button class="tab is-active" role="tab" data-tab="recent" aria-selected="true">Recent</button>
+      <button class="tab" role="tab" data-tab="favorites" aria-selected="false">Favourites</button>
+      <button class="tab" role="tab" data-tab="sermon" aria-selected="false">Sermon</button>
+      <button class="tab" role="tab" data-tab="library" aria-selected="false">Library</button>
+    </nav>
+
+    <div class="tab-panels">
+      <!-- Recent -->
+      <div class="tab-panel is-active" data-panel="recent" role="tabpanel">
+        <div class="list-toolbar">
+          <input id="history-filter" class="control control-sm" type="search" placeholder="Filter history…"
+                 aria-label="Filter history">
+          <button class="btn btn-tiny" id="btn-clear-history">Clear</button>
+        </div>
+        <ul class="itemlist" id="history-list"></ul>
+      </div>
+
+      <!-- Favourites -->
+      <div class="tab-panel" data-panel="favorites" role="tabpanel">
+        <ul class="itemlist" id="favorites-list"></ul>
+      </div>
+
+      <!-- Presentation Mode -->
+      <div class="tab-panel" data-panel="sermon" role="tabpanel">
+        <div class="list-toolbar">
+          <select id="playlist-select" class="control control-sm" aria-label="Sermon list"></select>
+          <button class="btn btn-tiny" id="btn-new-playlist" title="New sermon list">＋</button>
+          <button class="btn btn-tiny" id="btn-playlist-menu" title="Import, export, rename">⋯</button>
+        </div>
+        <div class="add-row">
+          <input id="playlist-add-input" class="control control-sm" type="text"
+                 placeholder="Add reference, e.g. Romans 8:28" aria-label="Add a scripture to the list">
+          <button class="btn btn-tiny btn-accent" id="btn-playlist-add">Add</button>
+        </div>
+        <ol class="itemlist itemlist-ordered" id="playlist-items"></ol>
+        <p class="hint" id="playlist-hint">Drag to reorder. Click to load, double-click to show.</p>
+      </div>
+
+      <!-- Bible Library -->
+      <div class="tab-panel" data-panel="library" role="tabpanel">
+        <div class="list-toolbar">
+          <button class="btn btn-tiny btn-accent" id="btn-import-bible">Import Bible file…</button>
+          <button class="btn btn-tiny" id="btn-add-api">Add API version</button>
+        </div>
+        <input type="file" id="bible-file-input" hidden
+               accept=".json,.db,.sqlite,.sqlite3,.bbl,.mybible,.bblx,.xml,.osis,.usx">
+        <ul class="itemlist itemlist-library" id="library-list"></ul>
+        <p class="hint">
+          Copyrighted translations are never bundled. Import a file your church owns,
+          or connect a licensed API. See <code>docs/LICENSING.md</code>.
+        </p>
+      </div>
+    </div>
+  </section>
+</main>
+
+<!-- ── Modal host ─────────────────────────────────────────────────── -->
+<div class="modal-backdrop" id="modal-backdrop" hidden>
+  <div class="modal" id="modal" role="dialog" aria-modal="true" aria-labelledby="modal-title">
+    <header class="modal-head">
+      <h2 class="modal-title" id="modal-title"></h2>
+      <button class="icon-btn" id="modal-close" aria-label="Close">✕</button>
+    </header>
+    <div class="modal-body" id="modal-body"></div>
+    <footer class="modal-foot" id="modal-foot"></footer>
+  </div>
+</div>
+
+<script type="module" src="./app.js"></script>
+</body>
+</html>

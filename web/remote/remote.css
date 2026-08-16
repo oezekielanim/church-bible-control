@@ -1,0 +1,255 @@
+/* ===========================================================================
+   Bible Remote - phone / tablet controller (spec section 25).
+
+   Sized for a thumb in a dim auditorium: 48px minimum touch targets, high
+   contrast, no hover-dependent affordances, and SHOW/HIDE fixed where the
+   hand already is.
+   ======================================================================== */
+
+:root {
+  --bg: #16181d;
+  --surface: #1d2026;
+  --surface-2: #23272f;
+  --line: #333944;
+  --text: #e8eaee;
+  --text-dim: #9aa2b1;
+  --text-faint: #6b7382;
+  --accent: #4a9eff;
+  --live: #e5484d;
+  --go: #2fa86a;
+  --gold: #ffd166;
+  --radius: 8px;
+}
+
+* { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+
+/* The `hidden` attribute must always win over an author `display` rule.
+   Here it gates the token screen against the app itself - both flex
+   containers, and getting this wrong would show the controls before unlock. */
+[hidden] { display: none !important; }
+
+html, body {
+  margin: 0;
+  height: 100%;
+  background: var(--bg);
+  color: var(--text);
+  font: 16px/1.45 'Segoe UI', system-ui, -apple-system, 'Noto Sans', sans-serif;
+  overscroll-behavior: none;
+}
+
+.control {
+  width: 100%;
+  background: #101216;
+  border: 1px solid var(--line);
+  color: var(--text);
+  border-radius: var(--radius);
+  padding: 13px 14px;
+  font: inherit;
+  min-height: 48px;
+}
+.control:focus { outline: none; border-color: var(--accent); }
+
+.control-inline { width: auto; flex: 1 1 auto; min-height: 40px; padding: 8px 10px; font-size: 14px; }
+
+.btn {
+  background: var(--surface-2);
+  border: 1px solid var(--line);
+  color: var(--text);
+  border-radius: var(--radius);
+  padding: 13px 18px;
+  font: inherit;
+  font-weight: 650;
+  min-height: 48px;
+  cursor: pointer;
+  user-select: none;
+}
+.btn:active { transform: translateY(1px); filter: brightness(1.15); }
+.btn:disabled { opacity: 0.4; }
+
+.btn-primary { background: var(--accent); border-color: var(--accent); color: #06121f; }
+
+/* ── Token gate ─────────────────────────────────────────────────────────── */
+
+.gate {
+  position: fixed;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 22px;
+  background: var(--bg);
+  z-index: 20;
+}
+
+.gate-card {
+  width: 100%;
+  max-width: 380px;
+  display: flex;
+  flex-direction: column;
+  gap: 13px;
+}
+.gate-card h1 { margin: 0; font-size: 21px; letter-spacing: 0.02em; }
+.gate-card p { margin: 0; color: var(--text-dim); font-size: 14px; }
+.gate-error { color: #ff9b9e; font-size: 14px; }
+
+/* ── App shell ──────────────────────────────────────────────────────────── */
+
+.app {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  padding: 10px 10px calc(10px + env(safe-area-inset-bottom));
+  gap: 9px;
+}
+
+.rtop { display: flex; align-items: center; gap: 9px; flex: 0 0 auto; }
+
+.rpill {
+  font-size: 11px;
+  font-weight: 800;
+  letter-spacing: 0.1em;
+  padding: 7px 11px;
+  border-radius: 20px;
+  border: 1px solid var(--line);
+  color: var(--text-dim);
+  background: var(--surface);
+  white-space: nowrap;
+}
+.rpill[data-state='live']  { background: var(--live); border-color: var(--live); color: #fff; }
+.rpill[data-state='blank'] { background: #e8a33d; border-color: #e8a33d; color: #20160a; }
+
+.rsearch { display: flex; gap: 7px; flex: 0 0 auto; }
+.rsearch .control { flex: 1 1 auto; }
+.rsearch .btn { flex: 0 0 auto; }
+
+/* ── Preview ────────────────────────────────────────────────────────────── */
+
+.rpreview {
+  flex: 0 0 auto;
+  background: #0b0d11;
+  border: 1px solid var(--line);
+  border-left: 3px solid var(--gold);
+  border-radius: var(--radius);
+  padding: 13px 15px;
+  min-height: 116px;
+  max-height: 28vh;
+  overflow-y: auto;
+}
+
+.rpreview-ref {
+  font-size: 15px;
+  font-weight: 750;
+  color: var(--gold);
+  margin-bottom: 6px;
+}
+
+.rpreview-text {
+  font-family: Georgia, 'Noto Serif', serif;
+  font-size: 16px;
+  line-height: 1.55;
+  color: #f2f4f7;
+  overflow-wrap: break-word;
+}
+
+/* ── Controls ───────────────────────────────────────────────────────────── */
+
+.rnav, .rlive { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; flex: 0 0 auto; }
+
+.btn-nav { font-size: 15px; letter-spacing: 0.04em; }
+
+.btn-show, .btn-hide {
+  padding: 20px 10px;
+  font-size: 19px;
+  font-weight: 800;
+  letter-spacing: 0.12em;
+  min-height: 62px;
+}
+.btn-show { background: var(--go); border-color: var(--go); color: #06180f; }
+.btn-hide { background: var(--surface-2); }
+
+body.is-live .btn-hide { background: var(--live); border-color: var(--live); color: #fff; }
+body.is-live .btn-show { background: #2a6e4c; border-color: #2a6e4c; color: #cfeadd; }
+
+/* ── Lists ──────────────────────────────────────────────────────────────── */
+
+.rtabs { display: flex; gap: 5px; flex: 0 0 auto; }
+
+.rtab {
+  flex: 1 1 0;
+  background: var(--surface);
+  border: 1px solid var(--line);
+  color: var(--text-faint);
+  border-radius: var(--radius);
+  padding: 10px 4px;
+  font: inherit;
+  font-size: 13px;
+  font-weight: 650;
+  min-height: 42px;
+  cursor: pointer;
+}
+.rtab.is-active { color: var(--text); border-color: var(--accent); background: var(--surface-2); }
+
+.rlist {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  flex: 1 1 auto;
+  overflow-y: auto;
+  -webkit-overflow-scrolling: touch;
+  min-height: 0;
+}
+
+.ritem {
+  padding: 13px 12px;
+  border-bottom: 1px solid #23262d;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 52px;
+}
+.ritem:active { background: var(--surface-2); }
+
+.ritem-main { flex: 1 1 auto; min-width: 0; }
+.ritem-ref { font-weight: 650; font-size: 15px; }
+.ritem-sub {
+  font-size: 12.5px;
+  color: var(--text-faint);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.ritem-badge {
+  font-size: 11px;
+  font-weight: 700;
+  color: var(--text-faint);
+  border: 1px solid var(--line);
+  border-radius: 4px;
+  padding: 3px 6px;
+  flex: 0 0 auto;
+}
+
+.ritem-show {
+  flex: 0 0 auto;
+  background: var(--surface-2);
+  border: 1px solid var(--line);
+  color: var(--text);
+  border-radius: 6px;
+  padding: 9px 13px;
+  font: inherit;
+  font-size: 12px;
+  font-weight: 700;
+  min-height: 40px;
+}
+
+.rempty { padding: 30px 16px; text-align: center; color: var(--text-faint); font-size: 14px; }
+
+.rstatus {
+  margin: 0;
+  font-size: 12px;
+  color: var(--text-faint);
+  text-align: center;
+  min-height: 16px;
+  flex: 0 0 auto;
+}
+.rstatus.is-error { color: #ff9b9e; }

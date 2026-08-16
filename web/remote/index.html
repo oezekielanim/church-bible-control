@@ -1,0 +1,66 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#16181d">
+<meta name="mobile-web-app-capable" content="yes">
+<title>Bible Remote</title>
+<link rel="stylesheet" href="./remote.css">
+</head>
+<body>
+
+<!-- Token gate. Shown until a valid token is stored. -->
+<div class="gate" id="gate">
+  <div class="gate-card">
+    <h1>Bible Remote</h1>
+    <p>Enter the remote token shown in Bible Control → Settings → Remote.</p>
+    <input id="token-input" class="control" type="password" inputmode="text"
+           autocomplete="off" placeholder="Remote token" aria-label="Remote token">
+    <button class="btn btn-primary" id="token-submit">Connect</button>
+    <p class="gate-error" id="gate-error" hidden></p>
+  </div>
+</div>
+
+<div class="app" id="app" hidden>
+
+  <header class="rtop">
+    <span class="rpill" id="live-pill" data-state="off">OFF AIR</span>
+    <select id="version-select" class="control control-inline" aria-label="Bible version"></select>
+  </header>
+
+  <div class="rsearch">
+    <input id="search-input" class="control" type="text" inputmode="text" autocomplete="off"
+           enterkeyhint="search" placeholder="John 3:16" aria-label="Search">
+    <button class="btn" id="search-btn">Go</button>
+  </div>
+
+  <section class="rpreview" id="preview">
+    <div class="rpreview-ref" id="preview-ref">—</div>
+    <div class="rpreview-text" id="preview-text">Search for a scripture to begin.</div>
+  </section>
+
+  <div class="rnav">
+    <button class="btn btn-nav" id="prev-btn">◀ PREV</button>
+    <button class="btn btn-nav" id="next-btn">NEXT ▶</button>
+  </div>
+
+  <div class="rlive">
+    <button class="btn btn-show" id="show-btn">SHOW</button>
+    <button class="btn btn-hide" id="hide-btn">HIDE</button>
+  </div>
+
+  <nav class="rtabs">
+    <button class="rtab is-active" data-tab="recent">Recent</button>
+    <button class="rtab" data-tab="favorites">Favourites</button>
+    <button class="rtab" data-tab="sermon">Sermon</button>
+  </nav>
+
+  <ul class="rlist" id="list"></ul>
+
+  <p class="rstatus" id="status"></p>
+</div>
+
+<script type="module" src="./remote.js"></script>
+</body>
+</html>

@@ -1,0 +1,69 @@
+{
+  "_readme": [
+    "Example configuration for Church Bible Control.",
+    "",
+    "Copy this file to config.json inside your DATA directory (not here):",
+    "  Windows  %APPDATA%\\ChurchBibleControl\\config.json",
+    "  macOS    ~/Library/Application Support/ChurchBibleControl/config.json",
+    "  Linux    ~/.local/share/church-bible-control/config.json",
+    "",
+    "This file covers only what must be known before the service can open a",
+    "socket. Everything an operator changes day to day - fonts, templates,",
+    "default translation, shortcuts - lives in the settings database and is",
+    "edited from the dock.",
+    "",
+    "Precedence: command-line flags > environment variables > this file >",
+    "built-in defaults. Remove the _readme and _comment keys if you like; they",
+    "are ignored.",
+    "",
+    "Restart the service after editing."
+  ],
+
+  "host": "127.0.0.1",
+  "port": 4316,
+
+  "_comment_lan": [
+    "lanAccess opens the service to other devices on the church network so a",
+    "phone or tablet can control scripture. It is IGNORED unless remoteToken is",
+    "also set - the service refuses to widen its bind address without one.",
+    "",
+    "Anyone with the token can put scripture on your livestream. Use a value you",
+    "do not use anywhere else, and change it if a volunteer leaves."
+  ],
+  "lanAccess": false,
+  "remoteToken": null,
+
+  "_comment_log": "error | warn | info | debug. Logs go to logs/ in the data directory, kept 14 days.",
+  "logLevel": "info",
+
+  "_comment_cache": "Resolved passages held in memory. 500 is ample for a service; raise it only if you run very long readings.",
+  "cacheSize": 500,
+
+  "_comment_obs": [
+    "Optional obs-websocket connection, used only to discover scene and source",
+    "names for the settings dropdowns. Scripture display does not need it: the",
+    "Browser Source pulls from this service rather than being pushed to.",
+    "",
+    "The browser dock connects to obs-websocket itself; the native plugin reads",
+    "scenes straight from the OBS frontend API and needs none of this."
+  ],
+  "obs": {
+    "enabled": false,
+    "url": "ws://127.0.0.1:4455",
+    "password": null
+  },
+
+  "_comment_examples": [
+    "A church that only streams:            leave everything as it is.",
+    "",
+    "A church using a tablet at the desk:",
+    "    \"lanAccess\": true,",
+    "    \"remoteToken\": \"nsawam-central-2026\"",
+    "",
+    "Two OBS machines on one network: give the second a different port,",
+    "    \"port\": 4416",
+    "",
+    "Portable install on a USB stick: set BIBLE_CONTROL_HOME to a folder on the",
+    "stick and the whole configuration travels with it."
+  ]
+}

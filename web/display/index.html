@@ -1,0 +1,67 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Church Bible Display</title>
+<link rel="stylesheet" href="./display.css">
+</head>
+<body>
+<!--
+  Church Bible Display - the OBS Browser Source.
+
+  Add in OBS:  Sources -> + -> Browser
+    URL     http://127.0.0.1:4316/display/
+    Width   1920   Height 1080
+    Shutdown source when not visible ....... OFF
+    Refresh browser when scene becomes active OFF
+
+  Both must stay OFF: this page holds a WebSocket to the Bible Control service
+  and updates in place. Letting OBS tear it down forces a reconnect and a
+  visible flash on stream every time the scene changes.
+
+  For a second output (projector, confidence monitor) append ?output=projector
+  or ?output=confidence.
+-->
+
+<div class="stage" id="stage">
+  <div class="scripture" id="scripture" data-visible="false" aria-live="off">
+    <img class="logo" id="logo" alt="" hidden>
+
+    <div class="reference-line" id="reference-line">
+      <span class="reference" id="reference"></span>
+      <span class="translation" id="translation"></span>
+    </div>
+
+    <div class="text" id="text"></div>
+
+    <div class="reference-line reference-below" id="reference-line-below">
+      <span class="reference" id="reference-below"></span>
+      <span class="translation" id="translation-below"></span>
+    </div>
+  </div>
+
+  <!-- Confidence-monitor extras; hidden for normal outputs. -->
+  <div class="confidence" id="confidence" hidden>
+    <div class="confidence-block">
+      <span class="confidence-label">On screen</span>
+      <span class="confidence-ref" id="conf-live">—</span>
+    </div>
+    <div class="confidence-block">
+      <span class="confidence-label">Next</span>
+      <span class="confidence-ref" id="conf-next">—</span>
+      <span class="confidence-text" id="conf-next-text"></span>
+    </div>
+  </div>
+</div>
+
+<!-- Setup-time only: never rendered once a controller connects. -->
+<div class="offline" id="offline" hidden>
+  <div class="offline-card">
+    <strong>Church Bible Display</strong>
+    <span id="offline-message">Connecting to Bible Control…</span>
+  </div>
+</div>
+
+<script type="module" src="./display.js"></script>
+</body>
+</html>

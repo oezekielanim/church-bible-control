@@ -1,0 +1,48 @@
+# Normalise line endings so the repo behaves the same on a church's Windows
+# media PC, a macOS laptop and a Linux build machine.
+
+# Let git decide for anything it detects as text.
+* text=auto eol=lf
+
+# Windows-only scripts must keep CRLF. A .vbs or .ps1 checked out with LF can
+# fail in ways that are painful to diagnose on a Sunday morning.
+*.vbs   text eol=crlf
+*.ps1   text eol=crlf
+*.bat   text eol=crlf
+*.cmd   text eol=crlf
+
+# Shell scripts must keep LF or they will not run.
+*.sh    text eol=lf
+
+# Source and docs: LF everywhere.
+*.js    text eol=lf
+*.mjs   text eol=lf
+*.json  text eol=lf
+*.css   text eol=lf
+*.html  text eol=lf
+*.md    text eol=lf
+*.cpp   text eol=lf
+*.hpp   text eol=lf
+*.ini   text eol=lf
+*.txt   text eol=lf
+CMakeLists.txt text eol=lf
+
+# Binary assets - never touch these.
+*.png   binary
+*.jpg   binary
+*.jpeg  binary
+*.gif   binary
+*.webp  binary
+*.ico   binary
+*.woff  binary
+*.woff2 binary
+*.ttf   binary
+*.otf   binary
+*.mp4   binary
+*.webm  binary
+*.db    binary
+*.sqlite binary
+*.sqlite3 binary
+
+# The bundled Bible is large and generated; keep it out of diffs.
+bibles/*.json -diff linguist-generated

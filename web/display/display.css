@@ -1,0 +1,319 @@
+/* ===========================================================================
+   Church Bible Display - the on-stream scripture overlay.
+
+   Every visual decision here is driven by CSS custom properties that the
+   display engine sets from the active template. Adding a style knob to a
+   template needs no change in this file - it just needs a --var reference.
+
+   The page background is TRANSPARENT. OBS composites this over the camera
+   feed, so painting a page background would black out the stream.
+   ======================================================================== */
+
+:root {
+  /* Defaults mirror templates.js BASE, so the page renders sanely even in the
+     half-second before the first state message arrives. */
+  --font-family: 'Inter', 'Segoe UI', 'Noto Sans', system-ui, sans-serif;
+  --font-size: 44px;
+  --font-weight: 500;
+  --font-style: normal;
+  --line-height: 1.35;
+  --letter-spacing: 0em;
+  --text-align: left;
+  --text-color: #ffffff;
+  --text-transform: none;
+  --text-shadow: 0 2px 10px rgba(0,0,0,0.55);
+
+  --reference-size: 26px;
+  --reference-weight: 700;
+  --reference-color: #ffd166;
+  --reference-transform: uppercase;
+  --reference-spacing: 0.06em;
+  --reference-margin: 0 0 14px 0;
+
+  --translation-size: 18px;
+  --translation-color: rgba(255,255,255,0.62);
+  --translation-transform: none;
+
+  --verse-number-size: 0.58em;
+  --verse-number-color: rgba(255,209,102,0.9);
+  --verse-number-weight: 700;
+
+  --panel-background: rgba(6, 10, 20, 0.82);
+  --panel-backdrop: none;
+  --panel-padding: 32px 56px;
+  --panel-radius: 10px;
+  --panel-shadow: 0 18px 48px rgba(0,0,0,0.45);
+  --panel-border: 0px solid transparent;
+  --panel-max-width: 1600px;
+  --panel-width: 100%;
+
+  --accent-width: 0px;
+  --accent-color: transparent;
+
+  --safe-area: 4%;
+  --offset-y: 80px;
+  /* Only applied when the template sets a line limit; see [data-clamp]. */
+  --max-lines: 4;
+
+  --animation-ms: 320ms;
+  --logo-height: 64px;
+  --logo-opacity: 0.9;
+}
+
+* { box-sizing: border-box; }
+
+/* The `hidden` attribute must always win over an author `display` rule.
+   On this page that governs the reference line, the confidence bar and the
+   setup notice - all flex containers that are hidden most of the time. */
+[hidden] { display: none !important; }
+
+html, body {
+  margin: 0;
+  padding: 0;
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  /* Must stay transparent - OBS paints the video behind this page. */
+  background: transparent;
+}
+
+/* ── Stage: positions the scripture panel within the safe area ─────────── */
+
+.stage {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  padding: var(--safe-area);
+  pointer-events: none; /* never intercept clicks in an OBS interact window */
+}
+
+.stage[data-position='top']    { align-items: flex-start; padding-top: calc(var(--safe-area) + var(--offset-y)); }
+.stage[data-position='center'] { align-items: center; }
+.stage[data-position='bottom'] { align-items: flex-end; padding-bottom: calc(var(--safe-area) + var(--offset-y)); }
+
+.stage[data-align='left']   { justify-content: flex-start; }
+.stage[data-align='center'] { justify-content: center; }
+.stage[data-align='right']  { justify-content: flex-end; }
+
+/* ── Scripture panel ───────────────────────────────────────────────────── */
+
+.scripture {
+  position: relative;
+  width: var(--panel-width);
+  max-width: var(--panel-max-width);
+  padding: var(--panel-padding);
+  background: var(--panel-background);
+  backdrop-filter: var(--panel-backdrop);
+  border: var(--panel-border);
+  border-radius: var(--panel-radius);
+  box-shadow: var(--panel-shadow);
+  text-align: var(--text-align);
+
+  /* Hidden state. Opacity + transform only, so the compositor handles the
+     animation on the GPU and the CPU cost during a stream stays near zero. */
+  opacity: 0;
+  visibility: hidden;
+  will-change: opacity, transform;
+  transition:
+    opacity var(--animation-ms) cubic-bezier(0.22, 0.61, 0.36, 1),
+    transform var(--animation-ms) cubic-bezier(0.22, 0.61, 0.36, 1),
+    visibility 0s linear var(--animation-ms);
+}
+
+.scripture[data-visible='true'] {
+  opacity: 1;
+  visibility: visible;
+  transform: none;
+  transition:
+    opacity var(--animation-ms) cubic-bezier(0.22, 0.61, 0.36, 1),
+    transform var(--animation-ms) cubic-bezier(0.22, 0.61, 0.36, 1),
+    visibility 0s;
+}
+
+/* Entry animations, selected by the template. */
+.scripture[data-anim='fade-up']    { transform: translate3d(0, 26px, 0); }
+.scripture[data-anim='slide-left'] { transform: translate3d(-40px, 0, 0); }
+.scripture[data-anim='wipe']       { clip-path: inset(0 100% 0 0); transform: none; }
+.scripture[data-anim='wipe'][data-visible='true'] {
+  clip-path: inset(0 0 0 0);
+  transition:
+    clip-path var(--animation-ms) cubic-bezier(0.22, 0.61, 0.36, 1),
+    opacity calc(var(--animation-ms) / 2) linear,
+    visibility 0s;
+}
+.scripture[data-anim='none'] { transition: none; transform: none; }
+
+/* Accent edge - the single strong line that reads as "broadcast graphic". */
+.scripture::before {
+  content: '';
+  position: absolute;
+  background: var(--accent-color);
+  border-radius: inherit;
+  display: none;
+}
+.scripture[data-accent='left']::before   { display: block; left: 0; top: 0; bottom: 0; width: var(--accent-width); }
+.scripture[data-accent='top']::before    { display: block; left: 0; right: 0; top: 0; height: var(--accent-width); }
+.scripture[data-accent='bottom']::before { display: block; left: 0; right: 0; bottom: 0; height: var(--accent-width); }
+
+/* ── Reference & translation ───────────────────────────────────────────── */
+
+.reference-line {
+  display: flex;
+  align-items: baseline;
+  gap: 0.6em;
+  margin: var(--reference-margin);
+  justify-content: inherit;
+}
+.stage[data-align='center'] .reference-line { justify-content: center; }
+.stage[data-align='right']  .reference-line { justify-content: flex-end; }
+
+/* Follow the panel's own alignment, which may differ from the stage's. */
+.scripture[data-text-align='center'] .reference-line { justify-content: center; }
+.scripture[data-text-align='right']  .reference-line { justify-content: flex-end; }
+.scripture[data-text-align='left']   .reference-line { justify-content: flex-start; }
+
+.reference {
+  font-family: var(--font-family);
+  font-size: var(--reference-size);
+  font-weight: var(--reference-weight);
+  color: var(--reference-color);
+  text-transform: var(--reference-transform);
+  letter-spacing: var(--reference-spacing);
+  text-shadow: var(--text-shadow);
+  line-height: 1.2;
+}
+
+.translation {
+  font-family: var(--font-family);
+  font-size: var(--translation-size);
+  color: var(--translation-color);
+  text-transform: var(--translation-transform);
+  letter-spacing: 0.04em;
+  text-shadow: var(--text-shadow);
+  line-height: 1.2;
+}
+
+.reference-below { margin: 34px 0 0 0; }
+
+/* ── Scripture text ────────────────────────────────────────────────────── */
+
+.text {
+  font-family: var(--font-family);
+  font-size: var(--font-size);
+  font-weight: var(--font-weight);
+  font-style: var(--font-style);
+  line-height: var(--line-height);
+  letter-spacing: var(--letter-spacing);
+  color: var(--text-color);
+  text-transform: var(--text-transform);
+  text-shadow: var(--text-shadow);
+
+  /* Twi builds long words; break them rather than overflow the safe area.
+     `hyphens: none` because we have no Twi hyphenation dictionary and a wrong
+     hyphen mid-word looks like a typo on screen. */
+  overflow-wrap: break-word;
+  word-break: normal;
+  hyphens: none;
+}
+
+/* Clamp to N lines when the template sets a maximum. */
+.text[data-clamp] {
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: var(--max-lines, 4);
+  overflow: hidden;
+}
+
+.verse { }
+.verse + .verse { margin-left: 0.35em; }
+
+/* One verse per line, when the template asks for it. */
+.text[data-paragraphs='true'] .verse { display: block; }
+.text[data-paragraphs='true'] .verse + .verse { margin-left: 0; margin-top: 0.42em; }
+
+.verse-number {
+  font-size: var(--verse-number-size);
+  font-weight: var(--verse-number-weight);
+  color: var(--verse-number-color);
+  vertical-align: super;
+  margin-right: 0.18em;
+  letter-spacing: 0;
+}
+
+/* ── Logo ──────────────────────────────────────────────────────────────── */
+
+.logo {
+  position: absolute;
+  height: var(--logo-height);
+  opacity: var(--logo-opacity);
+  object-fit: contain;
+}
+.scripture[data-logo='top-left']     .logo { top: 18px; left: 22px; }
+.scripture[data-logo='top-right']    .logo { top: 18px; right: 22px; }
+.scripture[data-logo='bottom-left']  .logo { bottom: 18px; left: 22px; }
+.scripture[data-logo='bottom-right'] .logo { bottom: 18px; right: 22px; }
+
+/* ── Confidence monitor ────────────────────────────────────────────────── */
+
+.confidence {
+  position: absolute;
+  left: 0; right: 0; bottom: 0;
+  display: flex;
+  gap: 26px;
+  padding: 20px 30px;
+  background: rgba(0, 0, 0, 0.86);
+  font-family: 'Segoe UI', system-ui, sans-serif;
+  color: #fff;
+}
+
+.confidence-block { display: flex; flex-direction: column; gap: 5px; min-width: 0; }
+.confidence-block:last-child { flex: 1 1 auto; }
+
+.confidence-label {
+  font-size: 15px;
+  font-weight: 700;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: rgba(255,255,255,0.5);
+}
+
+.confidence-ref { font-size: 34px; font-weight: 700; color: #ffd166; }
+
+.confidence-text {
+  font-size: 21px;
+  line-height: 1.4;
+  color: rgba(255,255,255,0.82);
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  overflow: hidden;
+}
+
+/* ── Setup-time notice ─────────────────────────────────────────────────── */
+
+/* Shown only while disconnected, and only outside OBS-visible time - it is
+   there so a volunteer configuring the Browser Source sees something rather
+   than a blank rectangle. */
+.offline {
+  position: absolute;
+  left: 20px;
+  bottom: 20px;
+  font-family: 'Segoe UI', system-ui, sans-serif;
+}
+
+.offline-card {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  background: rgba(120, 20, 24, 0.9);
+  color: #fff;
+  padding: 12px 16px;
+  border-radius: 6px;
+  font-size: 15px;
+  box-shadow: 0 8px 24px rgba(0,0,0,0.4);
+}
+.offline-card strong { font-size: 13px; letter-spacing: 0.08em; text-transform: uppercase; opacity: 0.75; }
+
+@media (prefers-reduced-motion: reduce) {
+  .scripture { transition-duration: 0.01ms !important; }
+}

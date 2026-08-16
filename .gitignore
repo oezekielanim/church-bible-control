@@ -1,0 +1,30 @@
+# Runtime data (created at first launch, per-user)
+data/
+*.log
+
+# Bible databases are user-installed and may be licensed content.
+# NEVER commit a copyrighted translation.
+bibles/*.db
+bibles/*.sqlite
+bibles/*.sqlite3
+bibles/imported/
+!bibles/README.md
+!bibles/samples/
+
+# Local operator configuration (may contain paths / preferences)
+config/config.json
+config/secrets.key
+
+# Node
+node_modules/
+npm-debug.log*
+
+# Native plugin build output
+native/build/
+native/.deps/
+native/release/
+
+# OS
+Thumbs.db
+.DS_Store
+desktop.ini
